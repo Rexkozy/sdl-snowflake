@@ -10,9 +10,11 @@ int main(void)
     const int screen_width = 900;
     const int screen_height = 700;
     int running = 1;
+    int snowflake_x = screen_width / 2;
+    int snowflake_y = screen_height / 2;
 
     /// Create the window.
-    SDL_Context context = sdl_context_init("Snowflakes - Draft 1", screen_width, screen_height);
+    SDL_Context context = sdl_context_init("Snowflakes - Draft 2", screen_width, screen_height);
 
     SDL_Texture *snowflake_texture =
         IMG_LoadTexture(context.renderer, "snowflake.svg");
@@ -34,13 +36,18 @@ int main(void)
             {
                 running = 0;
             }
+            else if (event.type == SDL_MOUSEBUTTONDOWN)
+            {
+                snowflake_x = event.button.x;
+                snowflake_y = event.button.y;
+            }
         }
 
         SDL_SetRenderDrawColor(context.renderer, 18, 30, 55, 255);
         SDL_RenderClear(context.renderer);
 
-        // Draw one snowflake in the middle.
-        SDL_Rect destination = {425, 325, 50, 50};
+        // Draw one snowflake where the user clicked.
+        SDL_Rect destination = {snowflake_x - 25, snowflake_y - 25, 50, 50};
         SDL_RenderCopy(context.renderer, snowflake_texture, NULL, &destination);
 
         SDL_RenderPresent(context.renderer);
