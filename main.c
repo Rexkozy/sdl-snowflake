@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -10,6 +12,7 @@ typedef struct
     int x;
     int y;
     int size;
+    int speed;
 } Snowflake;
 
 int main(void)
@@ -18,10 +21,12 @@ int main(void)
     const int screen_height = 700;
     int running = 1;
     int snowflake_created = 0;
+    srand((unsigned int)time(NULL));
+
     Snowflake snowflake;
 
     /// Create the window.
-    SDL_Context context = sdl_context_init("Snowflakes - Draft 3", screen_width, screen_height);
+    SDL_Context context = sdl_context_init("Snowflakes - Draft 4", screen_width, screen_height);
 
     SDL_Texture *snowflake_texture =
         IMG_LoadTexture(context.renderer, "snowflake.svg");
@@ -47,7 +52,8 @@ int main(void)
             {
                 snowflake.x = event.button.x;
                 snowflake.y = event.button.y;
-                snowflake.size = 50;
+                snowflake.size = 20 + rand() % 41;
+                snowflake.speed = 1 + rand() % 5;
                 snowflake_created = 1;
             }
         }
@@ -57,6 +63,9 @@ int main(void)
 
         if (snowflake_created)
         {
+            // Move the snowflake down the screen.
+            snowflake.y += snowflake.speed;
+
             // Draw the snowflake.
             SDL_Rect destination = {
                 snowflake.x - snowflake.size / 2,
@@ -70,6 +79,11 @@ int main(void)
                 NULL,
                 &destination
             );
+
+            if (snowflake.y - snowflake.size / 2 >= screen_height)
+            {
+                snowflake_created = 0;
+            }
         }
 
         SDL_RenderPresent(context.renderer);
