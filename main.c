@@ -5,7 +5,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 
-#include "template/sdl.h"
+#include "sdl.h"
 
 typedef struct
 {
@@ -13,6 +13,7 @@ typedef struct
     int y;
     int size;
     int speed;
+    double rotation;
 } Snowflake;
 
 int main(void)
@@ -26,7 +27,7 @@ int main(void)
     Snowflake snowflake;
 
     /// Create the window.
-    SDL_Context context = sdl_context_init("Snowflakes - Draft 4", screen_width, screen_height);
+    SDL_Context context = sdl_context_init("Snowflakes - Draft 5", screen_width, screen_height);
 
     SDL_Texture *snowflake_texture =
         IMG_LoadTexture(context.renderer, "snowflake.svg");
@@ -41,7 +42,7 @@ int main(void)
     {
         SDL_Event event;
 
-        // Keep the window open
+        /// Check for window and mouse events.
         while (SDL_PollEvent(&event))
         {
             if (event.type == SDL_QUIT)
@@ -54,6 +55,7 @@ int main(void)
                 snowflake.y = event.button.y;
                 snowflake.size = 20 + rand() % 41;
                 snowflake.speed = 1 + rand() % 5;
+                snowflake.rotation = (double)(rand() % 360);
                 snowflake_created = 1;
             }
         }
@@ -63,22 +65,24 @@ int main(void)
 
         if (snowflake_created)
         {
-            // Move the snowflake down the screen.
+            /// Move and rotate the snowflake.
             snowflake.y += snowflake.speed;
+            snowflake.rotation += snowflake.speed * 2.0;
 
-            // Draw the snowflake.
             SDL_Rect destination = {
                 snowflake.x - snowflake.size / 2,
                 snowflake.y - snowflake.size / 2,
                 snowflake.size,
                 snowflake.size
             };
-            SDL_RenderCopy(
+            SDL_RenderCopyEx(
                 context.renderer,
                 snowflake_texture,
                 NULL,
-                &destination
-            );
+                &destination,
+                snowflake.rotation,
+                NULL,
+                SDL_FLIP_NONE);
 
             if (snowflake.y - snowflake.size / 2 >= screen_height)
             {
