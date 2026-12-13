@@ -1,0 +1,82 @@
+#include <stdio.h>
+
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+
+#include "template/sdl.h"
+
+typedef struct
+{
+    int x;
+    int y;
+    int size;
+} Snowflake;
+
+int main(void)
+{
+    const int screen_width = 900;
+    const int screen_height = 700;
+    int running = 1;
+    int snowflake_created = 0;
+    Snowflake snowflake;
+
+    /// Create the window.
+    SDL_Context context = sdl_context_init("Snowflakes - Draft 3", screen_width, screen_height);
+
+    SDL_Texture *snowflake_texture =
+        IMG_LoadTexture(context.renderer, "snowflake.svg");
+    if (snowflake_texture == NULL)
+    {
+        fprintf(stderr, "Could not load snowflake.svg: %s\n", IMG_GetError());
+        sdl_context_free(&context);
+        return 1;
+    }
+
+    while (running)
+    {
+        SDL_Event event;
+
+        // Keep the window open
+        while (SDL_PollEvent(&event))
+        {
+            if (event.type == SDL_QUIT)
+            {
+                running = 0;
+            }
+            else if (event.type == SDL_MOUSEBUTTONDOWN)
+            {
+                snowflake.x = event.button.x;
+                snowflake.y = event.button.y;
+                snowflake.size = 50;
+                snowflake_created = 1;
+            }
+        }
+
+        SDL_SetRenderDrawColor(context.renderer, 18, 30, 55, 255);
+        SDL_RenderClear(context.renderer);
+
+        if (snowflake_created)
+        {
+            // Draw the snowflake.
+            SDL_Rect destination = {
+                snowflake.x - snowflake.size / 2,
+                snowflake.y - snowflake.size / 2,
+                snowflake.size,
+                snowflake.size
+            };
+            SDL_RenderCopy(
+                context.renderer,
+                snowflake_texture,
+                NULL,
+                &destination
+            );
+        }
+
+        SDL_RenderPresent(context.renderer);
+    }
+
+    SDL_DestroyTexture(snowflake_texture);
+    sdl_context_free(&context);
+
+    return 0;
+}
